@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منچینو | MENCHINO</title>
+<meta name="theme-color" content="#17152b">
+<style>
+:root{--bg:#17152b;--panel:#24213d;--gold:#f3c969;--muted:#c8c3d9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#39305c,#17152b 65%);color:#fff;font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:20px}.brand{text-align:center;margin:15px 0 22px}.brand h1{font-size:clamp(38px,9vw,66px);margin:0;color:var(--gold);letter-spacing:2px;text-shadow:0 4px 20px #0008}.brand p{margin:6px;color:var(--muted)}
+.card{background:#24213ddd;border:1px solid #ffffff20;border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 14px 40px #0003}
+input,button{font:inherit;border-radius:12px;padding:13px;border:0}input{width:100%;background:#fff;color:#222;margin:6px 0 12px}
+button{background:var(--gold);color:#211b2e;font-weight:bold;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1}
+.hidden{display:none!important}.hint{color:var(--muted);font-size:13px;line-height:1.8}.status{text-align:center;color:var(--gold);min-height:25px}
+.players{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.player{padding:10px;border-radius:12px;background:#ffffff12}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-left:7px}
+.red{background:#ef4444}.green{background:#22c55e}.yellow{background:#facc15}.blue{background:#3b82f6}
+.board{display:grid;grid-template-columns:repeat(11,1fr);gap:2px;background:#a88b55;padding:5px;border-radius:14px;aspect-ratio:1;width:min(100%,560px);margin:14px auto}
+.cell{background:#f8f2df;border-radius:3px;display:flex;align-items:center;justify-content:center;position:relative;min-width:0;color:#222;font-size:clamp(8px,2vw,14px)}
+.home{border-radius:8px;grid-column:span 5;grid-row:span 5;display:grid;place-items:center;padding:12%;color:#fff;font-weight:bold}
+.homeinner{width:100%;height:100%;background:#fff;border-radius:16%;display:grid;grid-template-columns:1fr 1fr;gap:8%;padding:13%;place-items:center}
+.pawn{border:2px solid white;border-radius:50%;width:100%;aspect-ratio:1;max-width:30px;box-shadow:0 2px 4px #0006;cursor:pointer;color:#fff;font-size:10px;padding:0}
+.center{grid-row:6;grid-column:6;background:conic-gradient(#22c55e 0 25%,#facc15 25% 50%,#3b82f6 50% 75%,#ef4444 75%);font-size:22px}
+.track{background:#fff}.safe{background:#f4df9b}.lane{outline:1px solid #fff}
+@media(max-width:420px){main{padding:12px}.card{padding:13px}.board{gap:1px;padding:3px}}
+</style>
+</head>
+<body><main>
+<header class="brand"><h1>منچینو</h1><p>MENCHINO · بازی آنلاین دوستانه</p></header>
+<section class="card" id="lobby">
+<h2>🎮 ورود به بازی</h2>
+<label>اسم بازیکن</label><input id="nickname" maxlength="16" placeholder="مثلاً آرش">
+<div class="row"><button id="create">ساخت اتاق جدید</button><button id="joinBtn">پیوستن به اتاق</button></div>
+<input id="roomInput" maxlength="6" placeholder="کد اتاق برای ورود">
+<p class="hint">برای بازی آنلاین، مدیر اتاق باید تنظیمات Firebase را در فایل app.js وارد کند. راهنما در README آمده است.</p>
+</section>
+<section class="card hidden" id="game">
+<div class="row" style="align-items:center"><div><b id="roomLabel">اتاق</b><div class="hint" id="shareHint"></div></div><button id="copy">کپی لینک دعوت</button></div>
+<p class="status" id="status">در انتظار بازیکنان…</p>
+<div class="players" id="players"></div>
+<div class="board" id="board"></div>
+<div class="row"><button id="roll" disabled>🎲 انداختن تاس</button><button id="leave">خروج از اتاق</button></div>
+<p class="hint">برای خارج کردن مهره از خانه باید ۶ بیاورید. بعد از تاس، روی مهره قابل حرکت بزنید.</p>
+</section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="app.js"></script>
+</body></html>
