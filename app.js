@@ -107,7 +107,122 @@ function render(){
  draw();
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function draw(){
+function draw() {
+  const el = $("board");
+  el.innerHTML = "";
+  el.style.display = "grid";
+  el.style.gridTemplateColumns = "repeat(11, 1fr)";
+  el.style.gridTemplateRows = "repeat(11, 1fr)";
+  el.style.aspectRatio = "1 / 1";
+
+  const homes = [
+    [2, 2], [2, 8], [8, 2], [8, 8]
+  ];
+
+  const palette = ["#e53935", "#43a047", "#1e88e5", "#fbc02d"];
+  const cells = {};
+
+  for (let r = 0; r < 11; r++) {
+    for (let c = 0; c < 11; c++) {
+      const d = document.createElement("div");
+      d.className = "cell";
+      d.style.gridRow = r + 1;
+      d.style.gridColumn = c + 1;
+      d.style.background = "#fff";
+      d.style.border = "1px solid #777";
+      d.style.boxSizing = "border-box";
+
+      const idx = path.findIndex(([y, x]) => y === r && x === c);
+
+      if (idx >= 0) {
+        d.classList.add("track");
+        if (starts.includes(idx)) {
+          d.style.background = palette[starts.indexOf(idx)];
+        }
+        cells[idx] = d;
+      }
+
+      el.appendChild(d);
+    }
+  }
+
+  homes.forEach(([r, c], p) => {
+    const h = el.children[r * 11 + c];
+    h.className = "cell home";
+    h.style.background = palette[p];
+    h.style.border = "3px solid #333";
+    h.style.padding = "8px";
+
+    h.innerHTML = `
+      <div class="homeinner" style="
+        width:100%;
+        height:100%;
+        background:#fff;
+        border-radius:12px;
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        place-items:center;
+        gap:5px;
+      ">
+        ${[1,2,3,4].map(() => `
+          <span style="
+            width:65%;
+            height:65%;
+            border-radius:50%;
+            background:${palette[p]};
+            border:2px solid #333;
+            box-shadow:inset 0 2px 3px #ffffff88;
+          "></span>
+        `).join("")}
+      </div>
+    `;
+  });
+
+  lane.forEach((arr, p) => {
+    arr.forEach(([r, c], i) => {
+      const d = el.children[r * 11 + c];
+      d.style.background = palette[p];
+      d.style.opacity = i === 4 ? "1" : "0.65";
+    });
+  });
+
+  const center = el.children[5 * 11 + 5];
+  center.style.background = "#fff";
+  center.style.border = "2px solid #333";
+  center.textContent = "✦";
+  center.style.fontSize = "28px";
+  center.style.textAlign = "center";
+
+  for (const [id, p] of Object.entries(state.players || {})) {
+    const pos = state.positions?.[id] || [-1,-1,-1,-1];
+
+    pos.forEach((v, k) => {
+      let cell;
+
+      if (v < 0) {
+        cell = el.children[
+          homes[p.color][0] * 11 + homes[p.color][1]
+        ]?.querySelector(".homeinner")?.children[k];
+      } else if (v < 51) {
+        cell = cells[(starts[p.color] + v) % 52];
+      } else {
+        const target = lane[p.color][v - 51];
+        cell = el.children[target[0] * 11 + target[1]];
+      }
+
+      if (cell) {
+        const b = document.createElement("button");
+        b.className = "pawn " + colors[p.color];
+        b.textContent = k + 1;
+        b.style.borderRadius = "50%";
+        b.style.border = "2px solid #333";
+        b.style.boxShadow = "0 2px 4px #0005";
+        b.onclick = () => move(id, k);
+        cell.appendChild(b);
+      }
+    });
+  }
+}
  const el=$("board");el.innerHTML="";const cells={};
  for(let r=0;r<11;r++)for(let c=0;c<11;c++){let d=document.createElement("div");d.className="cell";d.style.gridRow=r+1;d.style.gridColumn=c+1;let idx=path.findIndex(([y,x])=>y===r&&x===c);if(idx>=0){d.classList.add("track");if(starts.includes(idx))d.classList.add("safe");cells[idx]=d}el.appendChild(d)}
  const homes=[[2,2],[2,8],[8,2],[8,8]];
