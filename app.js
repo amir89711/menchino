@@ -104,7 +104,7 @@ $("roll").onclick=async()=>{
  const d=Math.floor(Math.random()*6)+1;
 
  const result=await db.ref("rooms/"+room).transaction(s=>{
-  if(!s||s.winner||s.dice!==null||s.turn!==me.color)return;
+  if(!s||s.winner||s.dice != null||s.turn!==me.color)return;
   s.dice=d;
   return s;
  });
