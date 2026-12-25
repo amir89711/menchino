@@ -102,7 +102,7 @@ $("roll").onclick=async()=>{
 function render(){
  if(!state)return;const players=Object.values(state.players||{}).sort((a,b)=>a.color-b.color);
  $("players").innerHTML=players.map(p=>`<div class="player"><span class="dot ${colors[p.color]}"></span>${esc(p.name)} ${p.color===state.turn?"◀":""}</div>`).join("");
- const me=state.players[uid];$("roll").disabled=!me||me.color!==state.turn||state.dice!==null||!!state.winner;
+ const me=state.players[uid];$("roll").disabled=false
 say(state.winner != null ? "🏆 بازی تمام شد!" : state.dice == null ? `نوبت ${names[state.turn]} · تاس بینداز` : `تاس ${state.dice} آمد · مهره‌ات را انتخاب کن`);
  draw();
 }
