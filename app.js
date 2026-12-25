@@ -115,7 +115,6 @@ function render(){
 const me=state.players[uid];
 say("بازیکن من: "+(me ? names[me.color] : "شناخته نشد")+" | نوبت: "+names[state.turn]+" | تاس: "+state.dice);
 $("roll").disabled=!me||me.color!==state.turn||state.dice!==null||!!state.winner; 
-say(state.winner != null ? "🏆 بازی تمام شد!" : state.dice == null ? `نوبت ${names[state.turn]} · تاس بینداز` : `تاس ${state.dice} آمد · مهره‌ات را انتخاب کن`);
  draw();
  draw();
 }
