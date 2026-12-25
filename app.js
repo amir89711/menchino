@@ -62,7 +62,29 @@ async function enter(id,create){
   await ref.set(newRoom);
 }
  const snap=await ref.get();if(!snap.exists()){say("اتاق پیدا نشد.");return}
- const data=snap.val();if(!data.players?.[uid]&&Object.keys(data.players||{}).length>=4){say("ظرفیت اتاق تکمیل است.");return}
+ const data = snap.val();
+const players = data.players || {};
+
+if (!players[uid] && Object.keys(players).length >= 4) {
+  say("ظرفیت اتاق تکمیل است.");
+  return;
+}
+
+const usedColors = Object.values(players).map(p => p.color);
+const color = players[uid]?.color ?? [0, 1, 2, 3].find(c => !usedColors.includes(c));
+
+if (color === undefined) {
+  say("ظرفیت اتاق تکمیل است.");
+  return;
+}
+
+if (!players[uid]) {
+  await ref.child("players/" + uid).set({
+    name,
+    color,
+    joined: Date.now()
+  });
+}
  const color=data.players?.[uid]?.color??Object.keys(data.players||{}).length;
  room=id;localStorage.menchinoRoom=id;
  $("lobby").classList.add("hidden");$("game").classList.remove("hidden");
