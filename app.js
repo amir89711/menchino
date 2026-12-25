@@ -110,13 +110,12 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",
 function draw() {
   const el = $("board");
   el.innerHTML = "";
-
   el.style.display = "grid";
   el.style.gridTemplateColumns = "repeat(15, 1fr)";
   el.style.gridTemplateRows = "repeat(15, 1fr)";
-  el.style.gap = "2px";
-  el.style.background = "#a88b55";
-  el.style.padding = "5px";
+  el.style.gap = "1px";
+  el.style.background = "#8b7355";
+  el.style.padding = "4px";
   el.style.aspectRatio = "1";
 
   const cells = [];
@@ -127,42 +126,87 @@ function draw() {
       cell.className = "cell";
       cell.style.gridRow = r + 1;
       cell.style.gridColumn = c + 1;
-
-      const home =
-        (r < 6 && c < 6) ? "red" :
-        (r < 6 && c > 8) ? "green" :
-        (r > 8 && c < 6) ? "blue" :
-        (r > 8 && c > 8) ? "yellow" : "";
-
-      if (home) {
-        cell.style.background = ({
-          red: "#ef4444",
-          green: "#22c55e",
-          blue: "#3b82f6",
-          yellow: "#facc15"
-        })[home];
-      }
-
-      if (
-        (r >= 6 && r <= 8) ||
-        (c >= 6 && c <= 8)
-      ) {
-        cell.style.background = "#fff";
-      }
-
-      cell.style.border = "1px solid #b8a77e";
-      cell.style.borderRadius = "3px";
-
+      cell.style.background = "#fffdf4";
+      cell.style.border = "1px solid #d5c9a8";
+      cell.style.borderRadius = "2px";
       el.appendChild(cell);
       cells.push(cell);
     }
   }
 
-  const center = el.children[7 * 15 + 7];
+  const colorsHex = ["#e53935", "#22a447", "#2878d0", "#f2c230"];
+  const homes = [
+    [0, 0], [0, 9], [9, 0], [9, 9]
+  ];
+
+  homes.forEach(([r, c], p) => {
+    for (let y = r; y < r + 6; y++) {
+      for (let x = c; x < c + 6; x++) {
+        const cell = cells[y * 15 + x];
+        cell.style.background = colorsHex[p];
+        cell.style.borderColor = "#fff";
+      }
+    }
+
+    for (let y = r + 1; y < r + 5; y++) {
+      for (let x = c + 1; x < c + 5; x++) {
+        const cell = cells[y * 15 + x];
+        cell.style.background = "#fff";
+        cell.style.borderRadius = "5px";
+      }
+    }
+
+    const spots = [
+      [r + 1, c + 1], [r + 1, c + 3],
+      [r + 3, c + 1], [r + 3, c + 3]
+    ];
+
+    spots.forEach(([y, x], k) => {
+      const spot = cells[y * 15 + x];
+      spot.style.background = colorsHex[p];
+      spot.style.borderRadius = "50%";
+      spot.style.border = "3px solid white";
+      spot.textContent = "●";
+      spot.style.color = "white";
+      spot.style.fontSize = "20px";
+    });
+  });
+
+  // مسیرهای سفید اطراف مرکز
+  const track = [
+    ...Array.from({length:6}, (_,i)=>[6,i+1]),
+    ...Array.from({length:6}, (_,i)=>[i+1,8]),
+    ...Array.from({length:6}, (_,i)=>[8,14-i]),
+    ...Array.from({length:6}, (_,i)=>[14-i,6])
+  ];
+
+  track.forEach(([r,c], i) => {
+    const cell = cells[r * 15 + c];
+    cell.style.background = "#fff";
+    cell.style.border = "1px solid #aaa";
+  });
+
+  // مسیرهای پایانی رنگی
+  const lanes = [
+    [[7,1],[7,2],[7,3],[7,4],[7,5]],
+    [[1,7],[2,7],[3,7],[4,7],[5,7]],
+    [[7,13],[7,12],[7,11],[7,10],[7,9]],
+    [[13,7],[12,7],[11,7],[10,7],[9,7]]
+  ];
+
+  lanes.forEach((lane, p) => {
+    lane.forEach(([r,c]) => {
+      cells[r * 15 + c].style.background = colorsHex[p];
+    });
+  });
+
+  // مرکز چهاررنگ
+  const center = cells[7 * 15 + 7];
   center.style.background =
-    "conic-gradient(#22c55e 0 25%,#facc15 25% 50%,#3b82f6 50% 75%,#ef4444 75%)";
+    "conic-gradient(#22a447 0 25%,#f2c230 25% 50%,#2878d0 50% 75%,#e53935 75%)";
   center.textContent = "★";
-  center.style.fontSize = "28px";
+  center.style.color = "white";
+  center.style.fontSize = "24px";
 }
 
 async function move(id,k){
