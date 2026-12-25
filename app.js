@@ -221,6 +221,46 @@ function draw() {
  renderPawns(cells); 
 }
 
+function renderPawns(cells) {
+  if (!state) return;
+
+  const homes = [
+    [0, 0], [0, 9], [9, 0], [9, 9]
+  ];
+
+  const spots = [
+    [[1,1],[1,3],[3,1],[3,3]],
+    [[1,1],[1,3],[3,1],[3,3]],
+    [[1,1],[1,3],[3,1],[3,3]],
+    [[1,1],[1,3],[3,1],[3,3]]
+  ];
+
+  const colorsHex = ["#e53935", "#22a447", "#2878d0", "#f2c230"];
+
+  Object.entries(state.players || {}).forEach(([playerId, player]) => {
+    const color = player.color;
+    const position = state.positions?.[playerId] || [-1,-1,-1,-1];
+    const [hr, hc] = homes[color];
+
+    for (let k = 0; k < 4; k++) {
+      if (position[k] !== -1) continue;
+
+      const [dr, dc] = spots[color][k];
+      const cell = cells[(hr + dr) * 15 + hc + dc];
+
+      cell.textContent = "●";
+      cell.style.color = colorsHex[color];
+      cell.style.fontSize = "23px";
+      cell.style.fontWeight = "bold";
+      cell.style.cursor = playerId === uid ? "pointer" : "default";
+
+      if (playerId === uid) {
+        cell.onclick = () => move(playerId, k);
+      }
+    }
+  });
+}
+
 
 async function move(id,k){
  const me=state.players[uid];
