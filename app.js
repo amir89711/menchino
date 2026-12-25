@@ -64,7 +64,6 @@ async function enter(id,create){
  const snap=await ref.get();if(!snap.exists()){say("اتاق پیدا نشد.");return}
  const data=snap.val();if(!data.players?.[uid]&&Object.keys(data.players||{}).length>=4){say("ظرفیت اتاق تکمیل است.");return}
  const color=data.players?.[uid]?.color??Object.keys(data.players||{}).length;
- await ref.child("players/"+uid).set({name,color,joined:Date.now()});
  room=id;localStorage.menchinoRoom=id;
  $("lobby").classList.add("hidden");$("game").classList.remove("hidden");
  $("roomLabel").textContent="اتاق "+id;$("shareHint").textContent="این لینک را برای دوستانت بفرست.";
