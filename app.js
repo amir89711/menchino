@@ -1,12 +1,11 @@
 // 1) اطلاعات پروژه Firebase خود را از Firebase Console در این قسمت قرار دهید.
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
-  projectId: "YOUR_PROJECT",
-  appId: "YOUR_APP_ID"
-};
-const configured = firebaseConfig.apiKey !== "YOUR_API_KEY";
+  apiKey: "AIzaSyD14W07ZjCsz0ze1j88il033G5S-9x8UHQ",
+  authDomain: "menchino-77dc2.firebaseapp.com",
+  databaseURL: "https://menchino-77dc2-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "menchino-77dc2",
+  appId: "1:590782540003:web:5e810340c14a508f3dbdd6"
+};const configured = firebaseConfig.apiKey !== "YOUR_API_KEY";
 const $ = id => document.getElementById(id);
 const colors=["red","green","blue","yellow"], names=["قرمز","سبز","آبی","زرد"], starts=[0,13,26,39];
 const path=[[5,0],[5,1],[5,2],[5,3],[5,4],[4,5],[3,5],[2,5],[1,5],[0,5],[0,6],[0,7],[1,7],[2,7],[3,7],[4,7],[5,8],[5,9],[5,10],[6,10],[7,10],[7,9],[7,8],[7,7],[7,6],[8,5],[9,5],[10,5],[10,4],[10,3],[10,2],[10,1],[10,0],[9,0],[8,0],[7,0],[6,0],[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[1,7],[2,7],[3,7]];
