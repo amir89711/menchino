@@ -110,136 +110,33 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",
 function draw() {
   const el = $("board");
   el.innerHTML = "";
-  el.style.display = "grid";
-  el.style.gridTemplateColumns = "repeat(11, 1fr)";
-  el.style.gridTemplateRows = "repeat(11, 1fr)";
-  el.style.aspectRatio = "1 / 1";
+  el.textContent = "صفحه بازی";
+}async function move(id,k){
+ const me=state.players[uid];
+ if(!me||id!==uid||me.color!==state.turn||state.dice===null)return;
 
-  const homes = [
-    [2, 2], [2, 8], [8, 2], [8, 8]
-  ];
+ const d=state.dice;
 
-  const palette = ["#e53935", "#43a047", "#1e88e5", "#fbc02d"];
-  const cells = {};
+ await db.ref("rooms/"+room).transaction(s=>{
+  if(!s||s.dice===null||s.turn!==me.color)return s;
 
-  for (let r = 0; r < 11; r++) {
-    for (let c = 0; c < 11; c++) {
-      const d = document.createElement("div");
-      d.className = "cell";
-      d.style.gridRow = r + 1;
-      d.style.gridColumn = c + 1;
-      d.style.background = "#fff";
-      d.style.border = "1px solid #777";
-      d.style.boxSizing = "border-box";
+  let pos=s.positions?.[uid]||[-1,-1,-1,-1];
+  let v=pos[k];
 
-      const idx = path.findIndex(([y, x]) => y === r && x === c);
+  if(v===57||(v<0&&d!==6)||(v>=0&&v+d>57))return s;
 
-      if (idx >= 0) {
-        d.classList.add("track");
-        if (starts.includes(idx)) {
-          d.style.background = palette[starts.indexOf(idx)];
-        }
-        cells[idx] = d;
-      }
+  pos[k]=v<0?0:v+d;
+  s.positions=s.positions||{};
+  s.positions[uid]=pos;
 
-      el.appendChild(d);
-    }
+  if(pos.every(x=>x===57)){
+   s.winner=uid;
+   s.dice=null;
+   return s;
   }
 
-  homes.forEach(([r, c], p) => {
-    const h = el.children[r * 11 + c];
-    h.className = "cell home";
-    h.style.background = palette[p];
-    h.style.border = "3px solid #333";
-    h.style.padding = "8px";
-
-    h.innerHTML = `
-      <div class="homeinner" style="
-        width:100%;
-        height:100%;
-        background:#fff;
-        border-radius:12px;
-        display:grid;
-        grid-template-columns:1fr 1fr;
-        place-items:center;
-        gap:5px;
-      ">
-        ${[1,2,3,4].map(() => `
-          <span style="
-            width:65%;
-            height:65%;
-            border-radius:50%;
-            background:${palette[p]};
-            border:2px solid #333;
-            box-shadow:inset 0 2px 3px #ffffff88;
-          "></span>
-        `).join("")}
-      </div>
-    `;
-  });
-
-  lane.forEach((arr, p) => {
-    arr.forEach(([r, c], i) => {
-      const d = el.children[r * 11 + c];
-      d.style.background = palette[p];
-      d.style.opacity = i === 4 ? "1" : "0.65";
-    });
-  });
-
-  const center = el.children[5 * 11 + 5];
-  center.style.background = "#fff";
-  center.style.border = "2px solid #333";
-  center.textContent = "✦";
-  center.style.fontSize = "28px";
-  center.style.textAlign = "center";
-
-  for (const [id, p] of Object.entries(state.players || {})) {
-    const pos = state.positions?.[id] || [-1,-1,-1,-1];
-
-    pos.forEach((v, k) => {
-      let cell;
-
-      if (v < 0) {
-        cell = el.children[
-          homes[p.color][0] * 11 + homes[p.color][1]
-        ]?.querySelector(".homeinner")?.children[k];
-      } else if (v < 51) {
-        cell = cells[(starts[p.color] + v) % 52];
-      } else {
-        const target = lane[p.color][v - 51];
-        cell = el.children[target[0] * 11 + target[1]];
-      }
-
-      if (cell) {
-        const b = document.createElement("button");
-        b.className = "pawn " + colors[p.color];
-        b.textContent = k + 1;
-        b.style.borderRadius = "50%";
-        b.style.border = "2px solid #333";
-        b.style.boxShadow = "0 2px 4px #0005";
-        b.onclick = () => move(id, k);
-        cell.appendChild(b);
-      }
-    });
-  }
-}
- const el=$("board");el.innerHTML="";const cells={};
- for(let r=0;r<11;r++)for(let c=0;c<11;c++){let d=document.createElement("div");d.className="cell";d.style.gridRow=r+1;d.style.gridColumn=c+1;let idx=path.findIndex(([y,x])=>y===r&&x===c);if(idx>=0){d.classList.add("track");if(starts.includes(idx))d.classList.add("safe");cells[idx]=d}el.appendChild(d)}
- const homes=[[2,2],[2,8],[8,2],[8,8]];
- homes.forEach(([r,c],p)=>{let h=el.children[r*11+c];h.className="cell home "+colors[p];h.style.background=["#ef4444","#22c55e","#3b82f6","#eab308"][p];h.innerHTML='<div class="homeinner"><span>●</span><span>●</span><span>●</span><span>●</span></div>'});
- lane.forEach((arr,p)=>arr.forEach(([r,c])=>{let d=el.children[r*11+c];d.style.background=["#ef444455","#22c55e55","#3b82f655","#eab30866"][p];d.classList.add("lane")}));
- let center=el.children[5*11+5];center.className="cell center";center.textContent="👑";
- for(const [id,p] of Object.entries(state.players||{})){const pos=state.positions?.[id]||[-1,-1,-1,-1];pos.forEach((v,k)=>{let cell;if(v<0)cell=el.children[homes[p.color][0]*11+homes[p.color][1]]?.querySelector(".homeinner")?.children[k];else if(v<51)cell=cells[(starts[p.color]+v)%52];else cell=el.children[lane[p.color][v-51][0]*11+lane[p.color][v-51][1]];if(cell){let b=document.createElement("button");b.className="pawn "+colors[p.color];b.textContent=k+1;b.onclick=()=>move(id,k);cell.appendChild(b)}})}
-}
-async function move(id,k){
- const me=state.players[uid];if(!me||id!==uid||me.color!==state.turn||state.dice===null)return;
- const d=state.dice;await db.ref("rooms/"+room).transaction(s=>{
- if(!s||s.dice===null||s.turn!==me.color)return s;
- let pos=s.positions?.[uid]||[-1,-1,-1,-1],v=pos[k];if(v===57||(v<0&&d!==6)||(v>=0&&v+d>57))return s;
- pos[k]=v<0?0:v+d;s.positions=s.positions||{};s.positions[uid]=pos;
- if(pos.every(x=>x===57)){s.winner=uid;s.dice=null;return s}
- if(pos[k]<51){let spot=(starts[me.color]+pos[k])%52;if(!starts.includes(spot))for(const [other,pl] of Object.entries(s.players)){if(other===uid)continue;let op=s.positions?.[other]||[-1,-1,-1,-1];op.forEach((x,j)=>{if(x>=0&&x<51&&(starts[pl.color]+x)%52===spot)op[j]=-1});s.positions[other]=op}}
- if(d!==6)s.turn=(s.turn+1)%4;s.dice=null;return s;
+  if(d!==6)s.turn=(s.turn+1)%4;
+  s.dice=null;
+  return s;
  });
 }
-const params=new URLSearchParams(location.search);if(params.has("room"))$("roomInput").value=params.get("room");
