@@ -218,7 +218,9 @@ function draw() {
   center.textContent = "★";
   center.style.color = "white";
   center.style.fontSize = "24px";
+ renderPawns(cells); 
 }
+
 
 async function move(id,k){
  const me=state.players[uid];
