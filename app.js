@@ -111,45 +111,60 @@ function draw() {
   const el = $("board");
   el.innerHTML = "";
 
-  const homes = [
-    [0, 0, "red"],
-    [0, 7, "green"],
-    [7, 0, "blue"],
-    [7, 7, "yellow"]
-  ];
-
   el.style.display = "grid";
-  el.style.gridTemplateColumns = "repeat(11, 1fr)";
+  el.style.gridTemplateColumns = "repeat(15, 1fr)";
+  el.style.gridTemplateRows = "repeat(15, 1fr)";
+  el.style.gap = "2px";
+  el.style.background = "#a88b55";
+  el.style.padding = "5px";
   el.style.aspectRatio = "1";
 
-  for (let r = 0; r < 11; r++) {
-    for (let c = 0; c < 11; c++) {
+  const cells = [];
+
+  for (let r = 0; r < 15; r++) {
+    for (let c = 0; c < 15; c++) {
       const cell = document.createElement("div");
       cell.className = "cell";
       cell.style.gridRow = r + 1;
       cell.style.gridColumn = c + 1;
 
-      const idx = path.findIndex(([y, x]) => y === r && x === c);
+      const home =
+        (r < 6 && c < 6) ? "red" :
+        (r < 6 && c > 8) ? "green" :
+        (r > 8 && c < 6) ? "blue" :
+        (r > 8 && c > 8) ? "yellow" : "";
 
-      if (idx >= 0) {
-        cell.classList.add("track");
-        if (starts.includes(idx)) cell.classList.add("safe");
+      if (home) {
+        cell.style.background = ({
+          red: "#ef4444",
+          green: "#22c55e",
+          blue: "#3b82f6",
+          yellow: "#facc15"
+        })[home];
       }
 
+      if (
+        (r >= 6 && r <= 8) ||
+        (c >= 6 && c <= 8)
+      ) {
+        cell.style.background = "#fff";
+      }
+
+      cell.style.border = "1px solid #b8a77e";
+      cell.style.borderRadius = "3px";
+
       el.appendChild(cell);
+      cells.push(cell);
     }
   }
 
-  homes.forEach(([r, c, color]) => {
-    const home = el.children[r * 11 + c];
-    home.className = "cell home " + color;
-    home.innerHTML = '<div class="homeinner"><span>●</span><span>●</span><span>●</span><span>●</span></div>';
-  });
-
-  const center = el.children[5 * 11 + 5];
-  center.className = "cell center";
+  const center = el.children[7 * 15 + 7];
+  center.style.background =
+    "conic-gradient(#22c55e 0 25%,#facc15 25% 50%,#3b82f6 50% 75%,#ef4444 75%)";
   center.textContent = "★";
+  center.style.fontSize = "28px";
 }
+
 async function move(id,k){
  const me=state.players[uid];
  if(!me||id!==uid||me.color!==state.turn||state.dice===null)return;
