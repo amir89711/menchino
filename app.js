@@ -96,7 +96,7 @@ $("joinBtn").onclick=()=>enter($("roomInput").value.trim().toUpperCase(),false);
 $("copy").onclick=async()=>{await navigator.clipboard.writeText(location.origin+location.pathname+"?room="+room);say("لینک دعوت کپی شد!")};
 $("leave").onclick=async()=>{if(room&&db)await db.ref(`rooms/${room}/players/${uid}`).remove();if(unsubscribe)unsubscribe();location.href=location.pathname};
 $("roll").onclick=async()=>{
- if(!state||state.winner||state.dice!==null)return;
+ if(!state||state.winner||state.dice != null)return; 
 
  const me=state.players[uid];
  if(!me||me.color!==state.turn)return;
