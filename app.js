@@ -110,8 +110,47 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",
 function draw() {
   const el = $("board");
   el.innerHTML = "";
-  el.textContent = "صفحه بازی";
-}async function move(id,k){
+
+  const homes = [
+    [0, 0, "red"],
+    [0, 7, "green"],
+    [7, 0, "blue"],
+    [7, 7, "yellow"]
+  ];
+
+  el.style.display = "grid";
+  el.style.gridTemplateColumns = "repeat(11, 1fr)";
+  el.style.aspectRatio = "1";
+
+  for (let r = 0; r < 11; r++) {
+    for (let c = 0; c < 11; c++) {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      cell.style.gridRow = r + 1;
+      cell.style.gridColumn = c + 1;
+
+      const idx = path.findIndex(([y, x]) => y === r && x === c);
+
+      if (idx >= 0) {
+        cell.classList.add("track");
+        if (starts.includes(idx)) cell.classList.add("safe");
+      }
+
+      el.appendChild(cell);
+    }
+  }
+
+  homes.forEach(([r, c, color]) => {
+    const home = el.children[r * 11 + c];
+    home.className = "cell home " + color;
+    home.innerHTML = '<div class="homeinner"><span>●</span><span>●</span><span>●</span><span>●</span></div>';
+  });
+
+  const center = el.children[5 * 11 + 5];
+  center.className = "cell center";
+  center.textContent = "★";
+}
+async function move(id,k){
  const me=state.players[uid];
  if(!me||id!==uid||me.color!==state.turn||state.dice===null)return;
 
