@@ -85,7 +85,7 @@ if (!players[uid]) {
     joined: Date.now()
   });
 }
- const color=data.players?.[uid]?.color??Object.keys(data.players||{}).length;
+
  room=id;localStorage.menchinoRoom=id;
  $("lobby").classList.add("hidden");$("game").classList.remove("hidden");
  $("roomLabel").textContent="اتاق "+id;$("shareHint").textContent="این لینک را برای دوستانت بفرست.";
