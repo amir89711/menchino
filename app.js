@@ -96,13 +96,23 @@ $("joinBtn").onclick=()=>enter($("roomInput").value.trim().toUpperCase(),false);
 $("copy").onclick=async()=>{await navigator.clipboard.writeText(location.origin+location.pathname+"?room="+room);say("لینک دعوت کپی شد!")};
 $("leave").onclick=async()=>{if(room&&db)await db.ref(`rooms/${room}/players/${uid}`).remove();if(unsubscribe)unsubscribe();location.href=location.pathname};
 $("roll").onclick=async()=>{
- if(!state||state.winner||state.dice!==null)return;const me=state.players[uid];if(!me||me.color!==state.turn)return;
- const d=Math.floor(Math.random()*6)+1;await db.ref("rooms/"+room).transaction(s=>{if(!s||s.dice!==null||s.turn!==me.color)return s;s.dice=d;return s});
+ if(!state||state.winner||state.dice!==null)return;
+
+ const me=state.players[uid];
+ if(!me||me.color!==state.turn)return;
+
+ const d=Math.floor(Math.random()*6)+1;
+
+ const result=await db.ref("rooms/"+room).transaction(s=>{
+  if(!s||s.winner||s.dice!==null||s.turn!==me.color)return;
+  s.dice=d;
+  return s;
+ });
 };
 function render(){
  if(!state)return;const players=Object.values(state.players||{}).sort((a,b)=>a.color-b.color);
  $("players").innerHTML=players.map(p=>`<div class="player"><span class="dot ${colors[p.color]}"></span>${esc(p.name)} ${p.color===state.turn?"◀":""}</div>`).join("");
- const me=state.players[uid];$("roll").disabled=false
+const me=state.players[uid];$("roll").disabled=!me||me.color!==state.turn||state.dice!==null||!!state.winner; 
 say(state.winner != null ? "🏆 بازی تمام شد!" : state.dice == null ? `نوبت ${names[state.turn]} · تاس بینداز` : `تاس ${state.dice} آمد · مهره‌ات را انتخاب کن`);
  draw();
 }
