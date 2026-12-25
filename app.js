@@ -10,9 +10,38 @@ const $ = id => document.getElementById(id);
 const colors=["red","green","blue","yellow"], names=["قرمز","سبز","آبی","زرد"], starts=[0,13,26,39];
 const path=[[5,0],[5,1],[5,2],[5,3],[5,4],[4,5],[3,5],[2,5],[1,5],[0,5],[0,6],[0,7],[1,7],[2,7],[3,7],[4,7],[5,8],[5,9],[5,10],[6,10],[7,10],[7,9],[7,8],[7,7],[7,6],[8,5],[9,5],[10,5],[10,4],[10,3],[10,2],[10,1],[10,0],[9,0],[8,0],[7,0],[6,0],[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[1,7],[2,7],[3,7]];
 const lane=[[[5,1],[5,2],[5,3],[5,4],[5,5]],[[1,5],[2,5],[3,5],[4,5],[5,5]],[[5,9],[5,8],[5,7],[5,6],[5,5]],[[9,5],[8,5],[7,5],[6,5],[5,5]]];
-let db=null,room=null,uid=localStorage.menchinoUid||(localStorage.menchinoUid=Math.random().toString(36).slice(2)),state=null,unsubscribe=null;
-function say(t){$("status").textContent=t}
-function setup(){if(!configured){say("ابتدا Firebase را طبق README تنظیم کنید.");return false}if(!db){firebase.initializeApp(firebaseConfig);db=firebase.database()}return true}
+let db = null, room = null, uid = null, state = null, unsubscribe = null;
+
+function say(t) {
+  $("status").textContent = t;
+}
+
+async function setup() {
+  if (!configured) {
+    say("تنظیمات Firebase کامل نیست.");
+    return false;
+  }
+
+  try {
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+
+    db = firebase.database();
+
+    if (!firebase.auth().currentUser) {
+      await firebase.auth().signInAnonymously();
+    }
+
+    uid = firebase.auth().currentUser.uid;
+    return true;
+
+  } catch (error) {
+    console.error(error);
+    say("اتصال به Firebase ناموفق بود. دوباره تلاش کنید.");
+    return false;
+  }
+}
 function fresh(){return {players:{},turn:0,dice:null,positions:{},created:Date.now(),winner:null}}
 function code(){return Math.random().toString(36).slice(2,8).toUpperCase()}
 async function enter(id,create){
