@@ -45,7 +45,7 @@ async function setup() {
 function fresh(){return {players:{},turn:0,dice:null,positions:{},created:Date.now(),winner:null}}
 function code(){return Math.random().toString(36).slice(2,8).toUpperCase()}
 async function enter(id,create){
- if(!setup())return;let name=$("nickname").value.trim()||"بازیکن";
+ if(!(await setup()))return;let name=$("nickname").value.trim()||"بازیکن";
  const ref=db.ref("rooms/"+id);
  if(create){const snap=await ref.get();if(snap.exists()){say("کد اتاق تکراری شد؛ دوباره تلاش کنید.");return}await ref.set(fresh())}
  const snap=await ref.get();if(!snap.exists()){say("اتاق پیدا نشد.");return}
