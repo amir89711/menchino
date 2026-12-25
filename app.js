@@ -116,7 +116,6 @@ const me=state.players[uid];
 say("بازیکن من: "+(me ? names[me.color] : "شناخته نشد")+" | نوبت: "+names[state.turn]+" | تاس: "+state.dice);
 $("roll").disabled=!me||me.color!==state.turn||state.dice!==null||!!state.winner; 
  draw();
- draw();
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function draw() {
