@@ -47,7 +47,20 @@ function code(){return Math.random().toString(36).slice(2,8).toUpperCase()}
 async function enter(id,create){
  if(!(await setup()))return;let name=$("nickname").value.trim()||"بازیکن";
  const ref=db.ref("rooms/"+id);
- if(create){const snap=await ref.get();if(snap.exists()){say("کد اتاق تکراری شد؛ دوباره تلاش کنید.");return}await ref.set(fresh())}
+ if(create){
+  const snap = await ref.get();
+  if(snap.exists()){
+    say("کد اتاق تکراری شد؛ دوباره تلاش کنید.");
+    return;
+  }
+  const newRoom = fresh();
+  newRoom.players[uid] = {
+    name,
+    color: 0,
+    joined: Date.now()
+  };
+  await ref.set(newRoom);
+}
  const snap=await ref.get();if(!snap.exists()){say("اتاق پیدا نشد.");return}
  const data=snap.val();if(!data.players?.[uid]&&Object.keys(data.players||{}).length>=4){say("ظرفیت اتاق تکمیل است.");return}
  const color=data.players?.[uid]?.color??Object.keys(data.players||{}).length;
