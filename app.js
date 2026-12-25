@@ -114,7 +114,7 @@ function render(){
  $("players").innerHTML=players.map(p=>`<div class="player"><span class="dot ${colors[p.color]}"></span>${esc(p.name)} ${p.color===state.turn?"◀":""}</div>`).join("");
 const me=state.players[uid];
 say("بازیکن من: "+(me ? names[me.color] : "شناخته نشد")+" | نوبت: "+names[state.turn]+" | تاس: "+state.dice);
-$("roll").disabled=!me||me.color!==state.turn||state.dice!==null||!!state.winner; 
+$("roll").disabled = false;
  draw();
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
